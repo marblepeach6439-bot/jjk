@@ -1,0 +1,11 @@
+name: JJK
+version: 1.0.0
+main: dev.jjk.JJKPlugin
+api-version: '1.21.11'
+commands:
+  jjk:
+    description: Jujutsu Kaisen powers
+    usage: /jjk <menu|cast|give|remove|reroll|energy|mastery|cooldown|reload|info>
+permissions:
+  jjk.use: { default: true }
+  jjk.admin: { default: op }
