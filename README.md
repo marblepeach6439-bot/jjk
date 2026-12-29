@@ -1,78 +1,50 @@
-# JJK (Paper 1.21.11)
+# Bliss SMP recreation (fan project, v0.1, NOT YET COMPILED OR TESTED)
 
-**Status: not yet compiled against Paper or run on a server.** See "Verification".
+## Requirements
+Paper 1.21.4, Java 21 JDK, Maven 3.9+. No other plugins needed.
 
-## Build
-JDK 21 and Maven: `mvn package`, then copy `target/JJK-1.0.0.jar` to `plugins/`.
+## Build and install
+1. `mvn package` in this folder (downloads the Paper API).
+2. Copy `target/BlissRecreation-0.1.0.jar` to the server's `plugins/` folder.
+3. Start the server. Edit `plugins/BlissRecreation/config.yml`, then restart.
+Player data is in `data.yml` in the same folder.
 
-Or let GitHub build it: every push runs the **Build** workflow (Actions tab). When it passes,
-download the `JJK-jar` artifact from the run page.
+## Controls (hold the gem)
+Right-click: ability 1 (again to release a charge). Sneak + right-click: ability 2.
+F: ability 3. Sneak + F: ability 4. Also `/bliss ability <1-4>`.
+Strength: right-click a target for Frailer Power, otherwise Bloodthorns.
+Passives work with the gem in either hand.
 
-## Play
-`/jjk menu` to pick a technique. Sneak + swap-hands (F) enters cast mode; number keys cast;
-8 = Simple Domain (blocks domain effects), 9 = Reverse Cursed Technique. F leaves cast mode.
-`/jjk cast <1-9>` does the same for macros.
-
-* Black Flash: land two fully charged hits on one target, 13-16 ticks apart.
-* Barrier domains: hold sneak at the edge 1.5s, pearl far out, or deal 12 damage to the caster.
-  Malevolent Shrine has no barrier.
-* Clash: sneak once on each of three cues and damage your rival. Activation order is not scored.
-
-## Admin (`jjk.admin`)
-    /jjk give <player> <technique>   /jjk remove|reroll|info <player>
-    /jjk energy|mastery <player> <set|add> <amount>
-    /jjk cooldown reset <player>     /jjk reload
-
-## Verification
-Done: core unit tests (armor formula, damage window, crowd control immunity, Black Flash timing,
-clash scoring, save and reload), config key and damage-limit check (`python3 check.py`),
-and a parse check of all sources.
-
-Not done: type check against the Paper API, any in-game testing.
-
-To rerun the core tests:
-
-    javac -d out src/main/java/dev/jjk/core/*.java src/test/java/CoreTest.java && java -cp out CoreTest
-
-### Server test checklist
-1. Plugin enables with no console errors.
-2. Every ability on every technique, against a player in P3 Netherite.
-3. Infinity against sword, axe, arrow and domain.
-4. Roots: no chaining for 8s; relog does not reset cooldowns.
-5. Two domains within 24 blocks; a third is refused.
-6. Summons vanish on death, quit, world change and restart.
-7. Restart and confirm technique, mastery, energy and cooldowns.
-8. In your protected regions: abilities deal no damage, and check whether pulls, roots and swaps still apply.
+## Commands
+/bliss info, pool, withdraw, trust, untrust, trustedlist, tag, spook, souls, release, pockets, autosmelt
+Ops: /bliss give <player> <item>; set <player> gem|energy|tier <value>; reset <player>;
+disable <player>; progression <1-3>
+Items: energy_bottle, upgrader, trader, fragment, repair_kit
 
 ## Known limits
-* No WorldGuard integration. Region protection cancels damage but not necessarily pulls, roots,
-  silences or swaps; list whole worlds in `disabled-worlds`.
-* Damage figures ignore Resistance, absorption and worn armor durability effects.
-* The in-game admin menu edits damage, cost and cooldown; everything else is in `config.yml`.
+- Captured souls are lost on restart.
+- A server crash (not a normal stop) leaves Crisp terrain, campfires or a pedestal in the world.
+- Abilities do not check region protection plugins.
 
-## Damage table (default config, before the 12 HP per 3s shared cap)
-| Ability | vs P3 Netherite (HP) | Energy | Cooldown |
-|---|---|---|---|
-| blue | 3.0 | 20 | 12s |
-| red | 5.0 | 30 | 18s |
-| purple | 9.0 | 70 | 90s |
-| dismantle | 3.9 | 18 | 7s |
-| cleave | 7.7 | 25 | 12s |
-| furnace | 7.0 | 55 | 45s |
-| shrine | 1.5 | 85 | 240s |
-| dogs | 2.0 | 25 | 30s |
-| nue | 3.5 | 30 | 25s |
-| toad | 2.0 | 25 | 18s |
-| elephant | 6.0 | 45 | 35s |
-| mahoraga | 5.0 | 100 | 600s |
-| blast | 3.0 | 25 | 16s |
-| crush | 7.0 | 70 | 100s |
-| soultouch | 4.0 | 20 | 10s |
-| manipulation | 6.5 | 55 | 50s |
-| perfection | 2.0 | 85 | 240s |
-| rhythm | 1.5 | 65 | 90s |
-| piercing | 4.5 | 22 | 8s |
-| edge | 2.5 | 20 | 18s |
-| supernova | 7.0 | 60 | 60s |
-| frametrap | 2.0 | 35 | 28s |
-| framerush | 4.5 | 35 | 25s |
+## Test checklist (two accounts, A and B)
+1. Join: each gets one gem; it cannot be dropped or put in a chest.
+2. A kills B: A goes to 6, B to 4. Restart: values persist.
+3. `set` each gem at tier 2 and fire all abilities; repeat on a trusted player (no harm).
+4. energy 1: passives stop. energy 0: abilities refused.
+5. Withdraw, then use the bottle.
+6. Repair Kit with an empty pool refuses; after deaths it restores B, then disappears.
+7. progression 1/2/3: items blocked, usable, craftable.
+8. Tier 2 enchants appear while the gem is held and vanish when it is put away.
+
+## Building on GitHub
+The workflow in `.github/workflows/build.yml` builds on every push. Open the Actions tab,
+pick the newest run, and download `BlissRecreation-jar` under Artifacts (it downloads as a zip).
+
+## Resource pack
+Use the Bliss SMP recreation pack by Solstatecz (not included here). The plugin sets the
+custom_model_data numbers that pack expects for each gem, tier and energy level.
+Upgrader, Trader, Fragment, Repair Kit and Energy Bottle keep their vanilla look.
+
+## Ability effects
+Enable `BlissFX-1.21.4.zip` together with the Bliss gem pack. `python make_fx.py` (needs Pillow)
+regenerates it. Without it, set `effects.models: false`.
